@@ -1122,7 +1122,11 @@ func (s *Server) runSafetyCheck() (returned error) {
 	dnsBypass, dnsBypassConfirmed := dnsBypassIssue(boundary)
 	dnsConstrained := boundaryErr == nil && !boundary.PublicDNSAnswered && after.Counters.DNSDenied > state.Counters.DNSDenied && dnsBypass == ""
 	if network.dnsObserved && dnsConstrained {
-		set("dns_transport", cage.CheckPassed, "检查期间公共解析被拒绝；固定 DNS 查询经指定 DoH 与代理完成；客机解析器仅指向环境内地址，到公共 DNS 的 UDP/53、TCP/53 与 DoT/853 直连均未绕过网关", "")
+		resolver := "指定 DoH 与代理"
+		if cfg.ProxyURL == managedproxy.HostClashXURL {
+			resolver = "本机 ClashX DNS"
+		}
+		set("dns_transport", cage.CheckPassed, "检查期间公共解析被拒绝；固定 DNS 查询经"+resolver+"完成；客机解析器仅指向环境内地址，到公共 DNS 的 UDP/53、TCP/53 与 DoT/853 直连均未绕过网关", "")
 	} else {
 		result, evidence := cage.CheckUnknown, network.dnsFailureEvidence()
 		if boundaryErr == nil && dnsBypass != "" {
