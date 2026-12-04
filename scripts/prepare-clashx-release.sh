@@ -2,6 +2,8 @@
 set -euo pipefail
 
 upstream=Lee-xeo/Claude-Cage
+sync_token=${UPSTREAM_SYNC_TOKEN:-}
+unset UPSTREAM_SYNC_TOKEN
 tag=${REQUESTED_TAG:-}
 if [[ -z "$tag" ]]; then
   tag=$(gh api "repos/$upstream/releases/latest" --jq .tag_name)
@@ -29,7 +31,12 @@ if ! git merge-base --is-ancestor origin/main upstream/main; then
   exit 1
 fi
 if [[ $(git rev-parse origin/main) != "$(git rev-parse upstream/main)" ]]; then
-  gh api --method POST "repos/$GITHUB_REPOSITORY/merge-upstream" -f branch=main --jq .message
+  if ! GH_TOKEN="${sync_token:-${GH_TOKEN:-}}" gh api --method POST "repos/$GITHUB_REPOSITORY/merge-upstream" -f branch=main --jq .message; then
+    if [[ -z "$sync_token" ]]; then
+      echo "::error::Fork sync failed with GITHUB_TOKEN. For upstream workflow changes, configure the UPSTREAM_SYNC_TOKEN environment secret or fast-forward main manually."
+    fi
+    exit 1
+  fi
   git fetch --no-tags origin main:refs/remotes/origin/main
   if [[ $(git rev-parse origin/main) != "$(git rev-parse upstream/main)" ]]; then
     echo "::error::Unable to verify fork main at the fetched upstream commit"

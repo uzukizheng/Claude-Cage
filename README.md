@@ -6,6 +6,10 @@
 
 构建输入是 Git 提交和上游公开构建依赖。个人 ClashX 配置留在本机。
 
+## 同步上游工作流文件
+
+上游更新 `.github/workflows/` 时，GitHub 的默认 Actions 令牌可能拒绝同步。要让同步继续自动运行，可在仓库的 `upstream-sync` 环境里添加 `UPSTREAM_SYNC_TOKEN`。将环境的可部署分支限制到 `automation`，令牌仅授权 `uzukizheng/Claude-Cage` 的 **Contents** 和 **Workflows** 读写。令牌只用于同步 `main` 的 API 请求，macOS 构建仍使用独立的只读权限。
+
 ## 处理补丁冲突
 
 工作流会开启一张 Issue，附上冲突文件、补丁来源和运行日志。同一版本的未关闭 Issue 会复用。

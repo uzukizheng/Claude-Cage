@@ -23,6 +23,7 @@ jobs:
     if: github.repository == 'uzukizheng/Claude-Cage'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    environment: upstream-sync
     permissions:
       contents: write
       issues: write
@@ -41,6 +42,7 @@ jobs:
         id: source
         env:
           GH_TOKEN: ${{ github.token }}
+          UPSTREAM_SYNC_TOKEN: ${{ secrets.UPSTREAM_SYNC_TOKEN }}
           REQUESTED_TAG: ${{ inputs.tag }}
           REBUILD: ${{ inputs.rebuild }}
         run: bash scripts/prepare-clashx-release.sh
